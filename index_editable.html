@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#180810">
 <meta name="description" content="해즈빈 호텔의 임시 청소 직원이 되어 60초 동안 호텔을 청소하는 모바일 미니게임">
-<title>[일일] 호텔 청소 구함 · V9</title>
+<title>[일일] 호텔 청소 구함 · V10</title>
 <style>
 :root{--ink:#170811;--wine:#310d1e;--red:#a91d3d;--hot:#df5578;--pink:#f1a2b7;--cream:#f4e5d1;--gold:#d2a45c;--muted:#c4a9b1;--panel:#290d1c}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -296,7 +296,6 @@ button:focus-visible{outline:3px solid #ffcf77;outline-offset:3px}
   width:32px;
   height:18px;
   background:linear-gradient(145deg,#faf0e1,#ead5cf);
-  border:0;
   clip-path:polygon(50% 0,0 100%,100% 100%);
   filter:drop-shadow(0 -1px 0 #d3a35d)
          drop-shadow(1px 0 0 #d3a35d)
@@ -311,6 +310,21 @@ button:focus-visible{outline:3px solid #ffcf77;outline-offset:3px}
 @media(max-width:360px){
   .top-brand{top:8.3%;}
   .character.charlie,.character.vaggie{transform:translateY(16px);}
+}
+
+
+/* V10: keep result explanation and action buttons in normal flow to prevent overlap. */
+.result-actions{
+  position:relative;
+  left:auto;
+  right:auto;
+  bottom:auto;
+  width:86%;
+  margin:18px auto 6px;
+  flex:0 0 auto;
+}
+@media(max-height:700px){
+  .result-actions{bottom:auto;margin-top:16px;}
 }
 
 </style>

@@ -327,6 +327,27 @@ button:focus-visible{outline:3px solid #ffcf77;outline-offset:3px}
   .result-actions{bottom:auto;margin-top:16px;}
 }
 
+
+
+/* V11: remove the inherited gold border triangle from Vaggie's speech tip.
+   Keep one small upward-facing tip, filled to match the balloon instead. */
+.vaggie-speech:before{
+  content:"" !important;
+  position:absolute;
+  top:-15px;
+  right:27px;
+  left:auto;
+  bottom:auto;
+  width:30px;
+  height:16px;
+  border:0 !important;
+  background:linear-gradient(145deg,#faf0e1,#ead5cf);
+  clip-path:polygon(50% 0,0 100%,100% 100%);
+  filter:drop-shadow(0 -1px 1px rgba(41,18,29,.32));
+  z-index:1;
+}
+.vaggie-speech:after{content:none !important;border:0 !important;}
+
 </style>
 </head>
 <body>

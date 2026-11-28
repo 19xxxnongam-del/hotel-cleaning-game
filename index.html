@@ -1,0 +1,763 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#180810">
+<meta name="description" content="해즈빈 호텔의 임시 청소 직원이 되어 60초 동안 호텔을 청소하는 모바일 미니게임">
+<title>[일일] 호텔 청소 구함</title>
+<style>
+:root{--ink:#170811;--wine:#310d1e;--red:#a91d3d;--hot:#df5578;--pink:#f1a2b7;--cream:#f4e5d1;--gold:#d2a45c;--muted:#c4a9b1;--panel:#290d1c}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#10070c;color:#f8e9dc;font-family:system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+body{display:flex;justify-content:center;align-items:stretch;background:radial-gradient(ellipse at center,#3a1224 0,#10070c 70%)}
+button{font:inherit;cursor:pointer}
+.app{width:min(100vw,460px);height:100dvh;min-height:540px;position:relative;overflow:hidden;background:#260b18;box-shadow:0 0 45px rgba(0,0,0,.6);isolation:isolate}
+@media(min-width:600px){.app{height:min(100dvh,940px);align-self:center;border:5px solid #24151c;border-radius:30px}}
+.screen{position:absolute;inset:0;display:none;overflow:hidden;background:#250914;isolation:isolate}
+.screen.active{display:block;animation:screenIn .25s ease-out}
+@keyframes screenIn{from{opacity:.65}to{opacity:1}}
+.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-3}
+.shade{position:absolute;inset:0;z-index:-2;background:linear-gradient(180deg,rgba(15,3,10,.48),rgba(25,5,14,.26) 30%,rgba(12,3,9,.78) 100%)}
+.ornament{position:absolute;inset:8px;border:1px solid rgba(209,164,94,.48);border-radius:19px;pointer-events:none;z-index:8}
+.top-brand{position:absolute;top:max(3.6%, env(safe-area-inset-top));left:5%;right:5%;text-align:center;z-index:5;text-shadow:0 2px 4px #1b0610;pointer-events:none}
+.top-brand .small{font-size:11px;letter-spacing:.16em;color:#f0bdc9;font-weight:900}
+.top-brand .headline{font-family:Georgia,serif;font-weight:900;font-size:clamp(22px,6vw,27px);line-height:1.12;color:#fff0d9;text-shadow:0 2px 0 #7c1932,0 0 10px rgba(244,95,133,.35);margin-top:5px;letter-spacing:-.04em}
+.top-brand .subtitle{font-size:10px;color:#e8b8c4;letter-spacing:.08em;margin-top:5px}
+/* Intro character composition: Charlie is slightly smaller, matched to Vaggie's face scale. */
+.character{position:absolute;z-index:2;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 6px 7px rgba(0,0,0,.62));pointer-events:none;user-select:none}
+.character.charlie{left:-3%;bottom:37%;width:55%;height:48%;}
+.character.vaggie{right:-6%;bottom:34%;width:67%;height:52%;}
+.dialogue{position:absolute;z-index:4;left:4%;right:4%;bottom:9%;height:34%;overflow:auto;background:linear-gradient(145deg,rgba(249,237,220,.985),rgba(235,211,204,.985));color:#29121d;border:1.5px solid #d3a35d;border-radius:12px 12px 8px 8px;padding:10px 12px 19px;box-shadow:0 6px 18px rgba(0,0,0,.4);scrollbar-width:thin;scrollbar-color:#b77b89 transparent}
+.msg{margin:0 0 9px}.msg:last-of-type{margin-bottom:0}
+.speaker{display:inline-block;background:#9e1e3b;color:#fff0df;font-size:13px;line-height:1.15;font-weight:950;letter-spacing:.04em;padding:4px 8px;border-radius:3px;margin-bottom:4px}
+.speaker.v{background:#45243a}
+.dialogue p{font-size:clamp(14.5px,3.85vw,16px);line-height:1.42;margin:0;font-weight:700;letter-spacing:-.025em;overflow-wrap:anywhere;word-break:keep-all}
+.cta{position:absolute;left:8%;right:8%;bottom:max(1.8%,env(safe-area-inset-bottom));z-index:9;min-height:47px;background:linear-gradient(180deg,#ee829e,#c92f56);border:1px solid #f7c2c7;border-bottom:2px solid #7c102b;border-radius:8px;color:#fff5e9;text-align:center;padding:11px 8px;font-weight:950;font-size:16px;line-height:1.2;letter-spacing:.035em;text-shadow:0 1px 2px #76112a;box-shadow:0 5px 12px rgba(0,0,0,.35)}
+.cta:active,.secondary-btn:active{transform:translateY(1px);filter:brightness(.95)}
+/* Rules */
+.rules-top{position:absolute;top:max(5%,env(safe-area-inset-top));left:7%;right:7%;text-align:center;z-index:3;text-shadow:0 2px 4px #1a0610}
+.rules-top .headline{font:900 25px Georgia,serif;color:#ffe8d1;text-shadow:0 2px #891b39}
+.rules-top .sub{font-size:14px;color:#f1b8c7;letter-spacing:.1em;margin-top:5px}
+.notice{position:absolute;top:16.5%;left:4%;right:4%;bottom:15.5%;background:linear-gradient(150deg,rgba(56,13,32,.97),rgba(24,5,14,.99));border:1px solid #c99a4a;border-radius:12px;padding:12px 12px;z-index:2;box-shadow:0 7px 20px rgba(0,0,0,.4);overflow:auto;scrollbar-width:thin}
+.rule-page{display:none;min-height:100%}.rule-page.active{display:block;animation:screenIn .2s ease-out}
+.rule-page h3{margin:0 0 9px;text-align:center;color:#f4c5d0;font:900 18px Georgia,serif;letter-spacing:.06em}
+.rule-copy{margin:8px 1px;color:#ead2d5;font-size:13px;line-height:1.55;word-break:keep-all}
+.rule-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:10px}
+.rule-card{padding:9px;border:1px solid rgba(213,163,92,.4);border-radius:7px;background:rgba(8,2,8,.36)}
+.rule-card b{display:block;color:#ffdda0;font-size:13px;margin-bottom:3px}.rule-card small{display:block;color:#e6c8ce;font-size:11px;line-height:1.35;word-break:keep-all}
+.difficulty-list{display:grid;gap:7px;margin-top:9px}
+.difficulty-line{display:grid;grid-template-columns:68px 1fr;gap:8px;align-items:center;padding:8px;border:1px solid rgba(213,163,92,.32);border-radius:7px;background:rgba(8,2,8,.32)}
+.difficulty-line b{color:#ffd58b;font-size:12px}.difficulty-line small{color:#e7cbd0;font-size:11px;line-height:1.35}
+.rules-nav{position:absolute;z-index:5;left:4%;right:4%;bottom:3.2%;display:grid;grid-template-columns:auto 1fr auto;gap:7px;align-items:center}
+.rules-nav button{border-radius:7px;padding:10px 9px;font-size:12px;font-weight:900;white-space:nowrap}
+.rules-skip{border:1px solid rgba(211,163,93,.85);background:rgba(23,6,14,.9);color:#f3d8c6}
+.rules-prev,.rules-next{border:1px solid #ffd4bf;background:linear-gradient(#ed7898,#c72b52);color:#fff7e9}
+.rules-prev:disabled{opacity:.32;pointer-events:none}.rules-page-count{text-align:center;color:#f6dcae;font-size:12px;font-weight:900;letter-spacing:.08em}
+.notice h3{margin:0 0 6px;text-align:center;color:#f4c5d0;font:900 17px Georgia,serif;letter-spacing:.08em}
+.rule-row{display:grid;grid-template-columns:52px 1fr auto;gap:9px;align-items:center;border-top:1px solid rgba(224,166,184,.2);padding:6px 0;min-height:62px}
+.item-art{width:52px;height:54px;background:transparent;border:0;border-radius:0;display:grid;place-items:center;overflow:visible}
+.item-art img{width:100%;height:100%;object-fit:contain;padding:0;filter:drop-shadow(0 3px 4px rgba(0,0,0,.55))}
+.rule-row strong{font-size:14.5px;line-height:1.2;display:block;color:#fff0e6;margin-bottom:2px}
+.rule-row small{font-size:11.5px;color:#d7b9c3;line-height:1.32;display:block;overflow-wrap:anywhere;word-break:keep-all}
+.points{font-size:16px;font-weight:950;color:#f4c76f;white-space:nowrap}
+.score-scale-title{margin:8px 0 5px;text-align:center;color:#f5c7d2;font-size:12px;font-weight:950;letter-spacing:.04em}
+.score-scale{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+.score-tier{border:1px solid rgba(213,163,92,.42);border-radius:5px;background:rgba(12,3,10,.44);padding:5px 2px;text-align:center;min-width:0}
+.score-tier b{display:block;color:#ffd17d;font-size:14px;line-height:1.1}
+.score-tier small{display:block;color:#e3c5ca;font-size:9px;line-height:1.15;margin-top:3px;white-space:nowrap}
+.rule-tip{margin-top:7px;text-align:center;color:#f6dcae;font-size:11.5px;line-height:1.35;word-break:keep-all}
+/* Game */
+.hud{position:absolute;z-index:5;top:max(2.5%,env(safe-area-inset-top));left:5%;right:5%;display:flex;justify-content:space-between;align-items:center;background:rgba(28,6,16,.91);border:1px solid rgba(210,163,92,.88);border-radius:9px;padding:7px 11px;box-shadow:0 4px 12px rgba(0,0,0,.4)}
+.hud label{font-size:11px;display:block;letter-spacing:.1em;color:#e5a7bb;font-weight:950}
+.hud strong{font:950 26px Georgia,serif;color:#fff1dd;display:block;margin-top:2px;font-variant-numeric:tabular-nums}
+.hud .timer{text-align:right}.hud .timer strong{color:#ffd28c}
+.progress{position:absolute;z-index:6;left:5%;right:5%;top:13%;height:4px;background:rgba(255,255,255,.22);border-radius:6px;overflow:hidden}
+.progress i{display:block;width:100%;height:100%;background:linear-gradient(90deg,#e9698d,#ffd28c);transition:width .15s linear}
+.game-hint{position:absolute;z-index:2;top:14.5%;left:0;right:0;text-align:center;font-size:12px;font-weight:800;letter-spacing:.02em;color:#ffe9d0;text-shadow:0 2px 4px #16040b;pointer-events:none}
+.gamefield{position:absolute;z-index:2;left:2%;right:2%;top:17%;bottom:2%;overflow:hidden;touch-action:none;overscroll-behavior:contain}
+.spotlight-layer{position:absolute;z-index:4;left:2%;right:2%;top:17%;bottom:2%;pointer-events:none;opacity:0;visibility:hidden;background:rgba(0,0,0,.96);transition:opacity .18s ease,visibility .18s ease;--spot-x:50%;--spot-y:50%;-webkit-mask-image:radial-gradient(circle at var(--spot-x) var(--spot-y),transparent 0 58px,rgba(0,0,0,.24) 72px,rgba(0,0,0,.78) 91px,#000 108px);mask-image:radial-gradient(circle at var(--spot-x) var(--spot-y),transparent 0 58px,rgba(0,0,0,.24) 72px,rgba(0,0,0,.78) 91px,#000 108px)}
+.spotlight-layer.active{opacity:1;visibility:visible}
+.spotlight-layer:after{content:"";position:absolute;left:var(--spot-x);top:var(--spot-y);width:116px;height:116px;border:1px solid rgba(255,226,170,.48);border-radius:50%;transform:translate(-50%,-50%);box-shadow:0 0 18px rgba(255,208,133,.24),inset 0 0 16px rgba(255,223,173,.12)}
+.flashlight-rule{display:flex;align-items:center;gap:9px;margin-top:8px;padding:8px 9px;border:1px solid rgba(213,163,92,.45);border-radius:7px;background:rgba(8,2,8,.55)}
+.flashlight-icon{width:42px;height:42px;flex:0 0 42px;border-radius:6px;background:radial-gradient(circle at 50% 50%,#fff0be 0 8px,rgba(255,224,161,.82) 9px 13px,rgba(0,0,0,.96) 20px 100%);box-shadow:0 0 10px rgba(0,0,0,.45)}
+.flashlight-rule strong{display:block;color:#ffe1a0;font-size:12px;margin-bottom:2px}
+.flashlight-rule small{display:block;color:#e6c8ce;font-size:10.5px;line-height:1.35;word-break:keep-all}
+.game-item{position:absolute;z-index:3;border:0;background:transparent;box-shadow:none;display:grid;place-items:center;padding:5px;transform:translate(-50%,-50%);touch-action:none;animation:popIn .18s cubic-bezier(.18,.8,.3,1.2) both;filter:none}
+.game-item img{display:block;width:100%;height:100%;object-fit:contain;pointer-events:none;user-select:none;filter:drop-shadow(0 4px 4px rgba(0,0,0,.72))}
+.game-item.special img{filter:drop-shadow(0 0 8px rgba(246,202,113,.85)) drop-shadow(0 4px 4px rgba(0,0,0,.6))}
+.game-item:active{transform:translate(-50%,-50%) scale(.88)}
+.game-item.leaving{animation:fadeOut .22s ease-in forwards;pointer-events:none}
+@keyframes popIn{from{opacity:0;scale:.45}to{opacity:1;scale:1}}
+@keyframes fadeOut{to{opacity:0;scale:.7}}
+.roach-item{z-index:7;animation:roachPop .22s cubic-bezier(.2,1.4,.4,1) both}
+.roach-item img{filter:drop-shadow(0 0 8px rgba(255,157,77,.9)) drop-shadow(0 4px 5px rgba(0,0,0,.7))}
+@keyframes roachPop{from{opacity:0;scale:.25;rotate:-25deg}to{opacity:1;scale:1;rotate:0deg}}
+.roach-bubble{position:absolute;z-index:8;pointer-events:none;transform:translate(-50%,-100%);background:#f8e6d3;color:#4a1428;border:1px solid #d1a45e;border-radius:7px;padding:5px 9px;font-size:12px;font-weight:950;white-space:nowrap;box-shadow:0 3px 8px rgba(0,0,0,.5);animation:bubble .25s ease-out both}
+.valentino-item{z-index:6;animation:valentinoPop .35s cubic-bezier(.18,.9,.25,1.25) both}
+.valentino-item img{filter:drop-shadow(0 0 12px rgba(255,53,154,.95)) drop-shadow(0 4px 5px rgba(0,0,0,.75))}
+@keyframes valentinoPop{from{opacity:0;scale:.15;rotate:-24deg}to{opacity:1;scale:1;rotate:0deg}}
+.fever-announce{position:absolute;z-index:12;inset:0;pointer-events:none;display:flex;align-items:flex-start;justify-content:center;padding-top:18%;opacity:0;visibility:hidden}
+.fever-announce.active{visibility:visible;animation:feverAnnounce 2.8s ease both}
+.fever-announce .fever-title{font:1000 clamp(28px,8vw,40px)/1 Georgia,serif;letter-spacing:.06em;text-align:center;color:#fff2fb;text-shadow:0 0 5px #ff4da6,0 0 15px #ff248f,0 0 32px #f9007d,0 3px 2px #510026}
+.fever-announce .fever-title small{display:block;font:900 12px/1.5 system-ui,sans-serif;letter-spacing:.12em;color:#ffd5ea;margin-bottom:7px}
+@keyframes feverAnnounce{0%{opacity:0;scale:.78}12%,78%{opacity:1;scale:1}100%{opacity:0;scale:1.04}}
+.fever-frame{position:absolute;z-index:11;inset:0;pointer-events:none;opacity:0;visibility:hidden;border:7px solid transparent}
+.fever-frame.active{visibility:visible;animation:feverEdge 1.25s ease-in-out infinite alternate}
+.fever-frame:before{content:"";position:absolute;inset:0;border:4px solid rgba(255,60,168,.7);box-shadow:inset 0 0 24px rgba(255,35,158,.52),0 0 24px rgba(255,35,158,.65);}
+@keyframes feverEdge{from{opacity:.42;filter:brightness(.85)}to{opacity:1;filter:brightness(1.5)}}
+.fever-live{position:absolute;z-index:6;top:14.1%;left:0;right:0;text-align:center;pointer-events:none;color:#ffd8ec;font-size:12px;font-weight:1000;letter-spacing:.08em;text-shadow:0 0 10px #f00083;opacity:0}
+.fever-live.active{opacity:1}
+@keyframes bubble{from{opacity:0;translate:0 8px}to{opacity:1;translate:0 0}}
+.score-pop{position:absolute;z-index:9;transform:translate(-50%,-50%);pointer-events:none;font:950 20px Georgia,serif;color:#ffe29a;text-shadow:0 2px 2px #4b0b1f,0 0 9px #b52b53;animation:scoreFloat .75s ease-out forwards}
+@keyframes scoreFloat{to{opacity:0;translate:0 -36px;scale:1.15}}
+.toast{position:absolute;z-index:10;top:19%;left:50%;transform:translateX(-50%);background:rgba(28,6,16,.92);border:1px solid #d1a45e;color:#ffe9d0;padding:8px 13px;border-radius:20px;font-size:12px;font-weight:900;white-space:nowrap;opacity:0;pointer-events:none}
+.toast.show{animation:toastIn .9s ease both}
+@keyframes toastIn{0%{opacity:0;translate:0 8px}15%,75%{opacity:1;translate:0 0}100%{opacity:0;translate:0 -5px}}
+/* Result */
+.result-screen .bg{filter:brightness(.48) saturate(.85)}
+.result-plaque{position:absolute;inset:8% 6% 8%;overflow:auto;scrollbar-width:thin;border:1.5px solid #c99a4a;border-radius:13px;background:linear-gradient(145deg,rgba(58,14,31,.95),rgba(20,5,14,.975));box-shadow:inset 0 0 0 4px rgba(201,154,74,.12),0 12px 25px rgba(0,0,0,.48);padding:17px 13px;z-index:2;text-align:center;display:flex;flex-direction:column;align-items:center}
+.result-kicker{font-size:11px;letter-spacing:.13em;color:#e9a7ba;font-weight:950}
+.result-title{font:950 27px Georgia,serif;color:#fff0d8;margin:10px 0 4px;text-shadow:0 2px #8e1b39}
+.result-sub{font-size:13px;line-height:1.45;color:#d9b9c1;word-break:keep-all}
+.result-score{font:950 48px Georgia,serif;color:#f5cb7d;text-shadow:0 2px #6c2a34;margin:18px 0 2px;font-variant-numeric:tabular-nums}
+.result-caption{font-size:10.5px;color:#d7b6c0;letter-spacing:.1em}
+.stats{width:100%;margin:18px 0 0;border-top:1px solid rgba(225,176,120,.35);padding-top:6px}
+.stat{display:flex;justify-content:space-between;align-items:center;gap:5px;padding:12px 2px;border-bottom:1px solid rgba(225,176,120,.16);font-size:14px;line-height:1.25;color:#f6e6d9}
+.stat b{color:#f2c978;font-size:14px;white-space:nowrap}
+.formula{font-size:10.5px;color:#caaab3;margin-top:11px;line-height:1.45;word-break:keep-all}
+.valentino-settlement{display:none;width:100%;margin-top:10px;padding:8px;border:1px solid rgba(255,88,177,.65);border-radius:9px;background:linear-gradient(145deg,rgba(77,14,53,.8),rgba(25,5,19,.9));box-shadow:0 0 15px rgba(255,42,151,.18)}
+.valentino-settlement.visible{display:block}
+.valentino-settlement img{display:block;width:100%;max-height:112px;object-fit:contain;border-radius:5px;margin:0 auto 6px}
+.valentino-settlement strong{display:block;color:#ffd1e8;font-size:12px;line-height:1.3}
+.valentino-settlement b{display:block;color:#ff8dc9;font:950 21px Georgia,serif;margin-top:3px;text-shadow:0 0 9px rgba(255,44,166,.55)}
+.result-actions{position:absolute;left:7%;right:7%;bottom:7%;display:grid;gap:8px}
+.result-btn{border:1px solid #ffd4bf;border-bottom:2px solid #7d1430;border-radius:8px;background:linear-gradient(#ed7898,#c72b52);padding:12px 7px;color:#fff7e9;font-weight:950;font-size:15px;letter-spacing:.05em}
+.secondary-btn{border:1px solid rgba(211,163,93,.8);border-radius:8px;background:rgba(23,6,14,.84);padding:10px 7px;color:#f2d7c0;font-weight:850;font-size:13px}
+/* responsive refinements */
+@media(max-height:700px){.top-brand{top:2.8%}.top-brand .headline{font-size:21px}.character.charlie{height:44%;bottom:39%}.character.vaggie{height:47%;bottom:36%}.dialogue{height:35%;bottom:9%;padding:8px 10px 16px}.dialogue p{font-size:14px;line-height:1.35}.msg{margin-bottom:6px}.speaker{font-size:12px;padding:3px 7px}.cta{min-height:43px;padding:10px;font-size:15px}.notice{top:15%;bottom:17%;padding:8px}.notice h3{font-size:15px;margin-bottom:4px}.rule-row{min-height:53px;padding:4px 0}.item-art{width:45px;height:46px}.score-tier{padding:3px 1px}.score-tier b{font-size:12px}.score-tier small{font-size:8px}.rules-nav{bottom:3%;gap:5px}.rules-nav button{padding:9px 7px;font-size:11px}.result-plaque{inset:5% 6% 6%;padding:12px}.result-score{font-size:42px;margin:12px 0 2px}.stats{margin-top:12px}.stat{padding:9px 2px}.result-actions{bottom:5%}}
+@media(max-width:360px){.character.charlie{left:-6%;width:56%;height:46%;bottom:38%}.character.vaggie{right:-8%;width:69%;height:50%;bottom:35%}.dialogue p{font-size:14px}.notice{left:3%;right:3%;padding:8px}.rule-copy{font-size:12px}.rule-grid{gap:5px}.rule-card{padding:7px}.difficulty-line{padding:7px 6px}.rule-row{grid-template-columns:43px 1fr auto;gap:6px;min-height:50px}.item-art{width:42px;height:42px}.rule-row small{font-size:10.5px}.score-tier small{font-size:7.5px}.score-tier b{font-size:11px}.rule-tip{font-size:10.5px}}
+button:focus-visible{outline:3px solid #ffcf77;outline-offset:3px}
+</style>
+</head>
+<body>
+<main class="app" id="app">
+  <!-- 01 INTRO -->
+  <section class="screen active" id="introScreen" aria-label="인트로">
+    <img class="bg" src="assets/bg_intro.webp" alt="호텔 로비 배경">
+    <div class="shade"></div><div class="ornament"></div>
+    <div class="top-brand"><div class="small">HAZBIN HOTEL · DAILY JOB</div><div class="headline">[일일] 호텔 청소 구함</div><div class="subtitle">TEMPORARY CLEANING STAFF WANTED</div></div>
+    <img class="character charlie" src="assets/charlie.webp" alt="찰리">
+    <img class="character vaggie" src="assets/vaggie.webp" alt="배기">
+    <div class="dialogue" aria-label="찰리와 배기의 대화">
+      <div class="msg"><span class="speaker">찰리</span><p>얘들아 어떡해! 니프티가 아파! 청소는 물론이고 일단 바퀴벌레를 잡아줄 직원이 없어! 으아아악! 꺄아아악!!!</p></div>
+      <div class="msg"><span class="speaker v">배기</span><p>찰리, 일단 진정해. 방금 말한 것처럼 전담 메이드가 갑작스럽게 아파서 대신 청소 일을 해줄 악마를 구하고 있어. 도와줄 수 있을까?</p></div>
+    </div>
+    <button class="cta" id="toRules">청소 지원하기</button>
+  </section>
+
+  <!-- 02 RULES -->
+  <section class="screen" id="rulesScreen" aria-label="게임 규칙">
+    <img class="bg" src="assets/bg_game.webp" alt="호텔 복도 배경">
+    <div class="shade" style="background:linear-gradient(180deg,rgba(18,3,11,.68),rgba(20,4,13,.4),rgba(12,3,9,.82))"></div><div class="ornament"></div>
+    <div class="rules-top"><div class="headline">JOB DESCRIPTION</div><div class="sub">호텔 청소 업무 안내</div></div>
+    <div class="notice" id="rulesNotice">
+      <div class="rule-page active" data-rule-page="0">
+        <h3>01 · 수거와 점수</h3>
+        <div class="rule-row"><div class="item-art"><img src="assets/trash_paper.webp" alt="일반 쓰레기"></div><div><strong>일반 쓰레기</strong><small>발견 후 빠르게 터치할수록 높은 점수</small></div><div class="points">1~10점</div></div>
+        <div class="rule-row"><div class="item-art"><img src="assets/trash_special.webp" alt="특별 쓰레기"></div><div><strong>특별 쓰레기</strong><small>일반 쓰레기 반응 점수의 2배</small></div><div class="points">2~20점</div></div>
+        <div class="rule-row"><div class="item-art"><img src="assets/roach.webp" alt="바퀴벌레"></div><div><strong>바퀴벌레</strong><small>잠깐 나타나는 바퀴벌레를 잡아 보너스 획득</small></div><div class="points">+50점</div></div>
+        <div class="score-scale-title">오브젝트가 나타난 뒤 터치까지 걸린 시간</div>
+        <div class="score-scale">
+          <div class="score-tier"><b>10점</b><small>0~0.34초</small></div><div class="score-tier"><b>9점</b><small>0.35~0.69초</small></div><div class="score-tier"><b>8점</b><small>0.70~1.04초</small></div><div class="score-tier"><b>7점</b><small>1.05~1.39초</small></div><div class="score-tier"><b>6점</b><small>1.40~1.74초</small></div><div class="score-tier"><b>5점</b><small>1.75~2.09초</small></div><div class="score-tier"><b>4점</b><small>2.10~2.44초</small></div><div class="score-tier"><b>3점</b><small>2.45~2.79초</small></div><div class="score-tier"><b>2점</b><small>2.80~3.14초</small></div><div class="score-tier"><b>1점</b><small>3.15초 이후</small></div>
+        </div>
+        <p class="rule-copy">오브젝트를 터치하면 즉시 수거돼. 오래 망설일수록 점수가 줄어드니 눈에 띄는 순간 빠르게 눌러!</p>
+      </div>
+      <div class="rule-page" data-rule-page="1">
+        <h3>02 · 근무 시간과 난이도</h3>
+        <div class="rule-grid">
+          <div class="rule-card"><b>근무 시간 · 60초</b><small>시간이 끝나면 자동으로 근무가 종료되고 최종 실적을 정산해.</small></div>
+          <div class="rule-card"><b>다중 출현</b><small>쓰레기는 한 번에 여러 개 나타나. 화면에 보이는 동안 터치해서 수거해.</small></div>
+          <div class="rule-card"><b>자동 소멸</b><small>수거하지 않은 오브젝트는 몇 초 뒤 사라져.</small></div>
+          <div class="rule-card"><b>초반부터 바쁘게</b><small>근무 시작과 동시에 여러 쓰레기가 나타나고, 이후에도 계속 추가돼.</small></div>
+        </div>
+        <div class="score-scale-title">15초마다 난이도 상승</div>
+        <div class="difficulty-list">
+          <div class="difficulty-line"><b>0~15초</b><small>업무 적응 · 쓰레기 여러 개가 천천히 출현</small></div>
+          <div class="difficulty-line"><b>15~30초</b><small>수거량 증가 · 출현 간격과 체류 시간이 감소</small></div>
+          <div class="difficulty-line"><b>30~45초</b><small>혼란 시작 · 오브젝트가 더 작아지고 더 자주 나타남</small></div>
+          <div class="difficulty-line"><b>45~60초</b><small>최종 집중 청소 · 빠른 판단과 연속 터치가 필요</small></div>
+        </div>
+      </div>
+      <div class="rule-page" data-rule-page="2">
+        <h3>03 · 방해공작과 보너스</h3>
+        <div class="flashlight-rule"><span class="flashlight-icon" aria-hidden="true"></span><div><strong>조명 방해 · 무작위 3회</strong><small>화면이 어두워지면 손가락이나 마우스를 드래그해 원형 빛을 움직여. 빛 안에 들어온 오브젝트만 수거할 수 있어.</small></div></div>
+        <div class="rule-row" style="margin-top:9px"><div class="item-art"><img src="assets/valentino_fur.webp" alt="발렌티노의 털"></div><div><strong>발렌티노의 털</strong><small>중반에 나타나는 특별 아이템. 수집하면 비명과 함께 피버 타임 발동!</small></div><div class="points">FEVER</div></div>
+        <div class="rule-card" style="margin-top:8px"><b>FEVER TIME · 약 10초</b><small>발동 중 수거하는 쓰레기와 바퀴벌레 점수가 2배! 피버 타임으로 추가 획득한 점수는 최종 정산 화면에서 따로 확인할 수 있어.</small></div>
+        <p class="rule-copy">발렌티노의 털은 한 번만 등장해. 놓치지 말고 잡아 봐. 음악과 효과음은 첫 화면을 터치하면 재생을 시작해.</p>
+      </div>
+    </div>
+    <div class="rules-nav">
+      <button class="rules-skip" id="skipRules">설명 건너뛰기</button>
+      <div class="rules-page-count" id="rulesPageCount">1 / 3</div>
+      <div style="display:flex;gap:6px;justify-content:flex-end"><button class="rules-prev" id="prevRule" disabled>이전</button><button class="rules-next" id="nextRule">다음</button></div>
+    </div>
+  </section>
+
+  <!-- 03 PLAY -->
+  <section class="screen" id="playScreen" aria-label="게임 플레이">
+    <img class="bg" src="assets/bg_game.webp" alt="호텔 복도 배경">
+    <div class="game-overlay" style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(19,3,12,.42),rgba(18,3,11,.14) 48%,rgba(15,3,9,.45));z-index:0"></div><div class="ornament"></div>
+    <div class="hud"><div><label>SCORE</label><strong id="scoreValue">00000</strong></div><div class="timer"><label>TIME LEFT</label><strong id="timeValue">01:00</strong></div></div>
+    <div class="progress"><i id="timeProgress"></i></div>
+    <div class="game-hint" id="gameHint">쓰레기를 터치해서 수거해!</div>
+    <div class="gamefield" id="gamefield" aria-label="쓰레기 터치 영역"></div>
+    <div class="spotlight-layer" id="spotlightLayer" aria-hidden="true"></div>
+    <div class="toast" id="toast" aria-live="polite"></div>
+    <div class="fever-live" id="feverLive">FEVER TIME · 10.0s</div>
+    <div class="fever-announce" id="feverAnnounce"><div class="fever-title"><small>발렌티노의 털을 수집했다!</small>FEVER TIME</div></div>
+    <div class="fever-frame" id="feverFrame"></div>
+  </section>
+
+  <!-- 04 RESULT -->
+  <section class="screen result-screen" id="resultScreen" aria-label="게임 결과">
+    <img class="bg" src="assets/bg_intro.webp" alt="호텔 로비 배경"><div class="shade"></div><div class="ornament"></div>
+    <div class="result-plaque">
+      <div class="result-kicker">HAZBIN HOTEL · SHIFT REPORT</div>
+      <div class="result-title">근무 종료!</div>
+      <div class="result-sub">오늘의 청소 실적이 도착했습니다.</div>
+      <div class="result-score" id="finalScore">0</div><div class="result-caption">TOTAL POINTS</div>
+      <div class="stats">
+        <div class="stat"><span>일반 쓰레기</span><b id="normalStat">0개 · 0점</b></div>
+        <div class="stat"><span>특별 쓰레기</span><b id="specialStat">0개 · 0점</b></div>
+        <div class="stat"><span>바퀴벌레 포획</span><b id="roachStat">0마리 · 0점</b></div>
+      </div>
+      <div class="valentino-settlement" id="valentinoSettlement">
+        <img src="assets/valentino_collected.webp" alt="발렌티노의 털 수집 기록">
+        <strong>발렌티노의 털을 수집했다! · FEVER TIME 정산</strong>
+        <b id="feverBonusStat">피버 추가 획득 +0점</b>
+      </div>
+      <div class="formula">쓰레기는 반응 속도에 따라 1~10점, 특별 쓰레기는 2배<br>바퀴벌레 포획은 +50점 · <span id="reactionStat">평균 0.00초</span></div>
+      <div class="result-actions">
+        <button class="result-btn" id="retryGame">다시 도전하기</button>
+        <button class="secondary-btn" id="backToIntro">호텔로 돌아가기</button>
+      </div>
+    </div>
+  </section>
+</main>
+<script>
+(() => {
+  'use strict';
+  const GAME_MS = 60_000;
+  const ROACH_POINTS = 50;
+  const SPECIAL_MULTIPLIER = 2;
+  const MAX_ROACHES = 4;
+  const NORMAL_ASSETS = [
+    {src:'assets/trash_paper.webp', name:'구겨진 종이'},
+    {src:'assets/trash_can.webp', name:'빈 캔'},
+    {src:'assets/trash_dust.webp', name:'먼지 뭉치'},
+    {src:'assets/trash_bottle.webp', name:'빈 병'}
+  ];
+  const SPECIAL_ASSET = {src:'assets/trash_special.webp', name:'특별 쓰레기'};
+  const ROACH_ASSET = 'assets/roach.webp';
+  const VALENTINO_ASSET = 'assets/valentino_fur.webp';
+  const VALENTINO_BASE_POINTS = 10;
+  const FEVER_MS = 10_000;
+  const SFX = {trash:'assets/sfx_trash.mp3',special:'assets/sfx_special.mp3',roach:'assets/sfx_roach.mp3',valentino:'assets/sfx_valentino.mp3'};
+  const BGM_TRACKS = ['assets/bgm/bgm_01.mp3','assets/bgm/bgm_02.mp3','assets/bgm/bgm_03.mp3','assets/bgm/bgm_04.mp3','assets/bgm/bgm_05.mp3','assets/bgm/bgm_06.mp3','assets/bgm/bgm_07.mp3'];
+
+  const $ = (id) => document.getElementById(id);
+  const screens = ['introScreen','rulesScreen','playScreen','resultScreen'].map($);
+  const gamefield = $('gamefield');
+  const scoreValue = $('scoreValue');
+  const timeValue = $('timeValue');
+  const timeProgress = $('timeProgress');
+  const toast = $('toast');
+  const spotlightLayer = $('spotlightLayer');
+  let spotlightActive = false;
+  let spotlightTimers = [];
+  let spotlightEndTimer = null;
+  let spotlightX = 0;
+  let spotlightY = 0;
+  let score = 0;
+  let normalCount = 0;
+  let specialCount = 0;
+  let roachCount = 0;
+  let roachPointsTotal = 0;
+  let normalPointsTotal = 0;
+  let specialPointsTotal = 0;
+  let reactionTotalMs = 0;
+  let reactionCount = 0;
+  let gameActive = false;
+  let endAt = 0;
+  let spawnTimer = null;
+  let roachTimer = null;
+  let tickTimer = null;
+  let toastTimer = null;
+  let nextId = 1;
+  let activeItems = new Map();
+  let activeRoach = null;
+  let roachesSpawned = 0;
+  let roachExpireTimer = null;
+  let valentinoTimer = null;
+  let valentinoExpireTimer = null;
+  let feverEndTimer = null;
+  let feverTickTimer = null;
+  let feverActive = false;
+  let feverEndAt = 0;
+  let feverBonusPoints = 0;
+  let valentinoCollected = false;
+  let valentinoSpawned = false;
+  let bgmAudio = null;
+  let bgmStarted = false;
+  let currentBgmIndex = -1;
+  let rulesPage = 0;
+  let activeRulePages = [];
+  let audioUnlocked = false;
+
+  function showScreen(target) {
+    screens.forEach(s => s.classList.toggle('active', s.id === target));
+  }
+  function formatTime(ms) {
+    const seconds = Math.max(0, Math.ceil(ms / 1000));
+    return `${String(Math.floor(seconds / 60)).padStart(2,'0')}:${String(seconds % 60).padStart(2,'0')}`;
+  }
+  function updateScore() {
+    scoreValue.textContent = String(score).padStart(5,'0');
+  }
+  function playSfx(key) {
+    const src = SFX[key];
+    if (!src) return;
+    const audio = new Audio(src);
+    audio.preload = 'auto';
+    audio.volume = key === 'valentino' ? 0.92 : 0.62;
+    audio.play().catch(()=>{});
+  }
+  function selectBgm() {
+    if (!BGM_TRACKS.length) return;
+    currentBgmIndex = randomInt(0,BGM_TRACKS.length-1);
+  }
+  function startBgm() {
+    if (bgmStarted) return;
+    bgmStarted = true;
+    if (currentBgmIndex < 0) selectBgm();
+    bgmAudio = new Audio(BGM_TRACKS[currentBgmIndex]);
+    bgmAudio.loop = true;
+    bgmAudio.volume = 0.24;
+    bgmAudio.preload = 'auto';
+    bgmAudio.play().catch(()=>{ bgmStarted = false; });
+  }
+  function unlockAudioAndStartMusic() {
+    audioUnlocked = true;
+    startBgm();
+  }
+  function showToast(message) {
+    toast.textContent = message;
+    toast.classList.remove('show');
+    void toast.offsetWidth;
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove('show'), 950);
+  }
+  function random(min,max) { return Math.random() * (max-min) + min; }
+  function randomInt(min,max) { return Math.floor(random(min,max+1)); }
+  function setSpotlightPosition(clientX,clientY) {
+    const rect = spotlightLayer.getBoundingClientRect();
+    const margin = 18;
+    spotlightX = Math.max(margin,Math.min(rect.width-margin,clientX-rect.left));
+    spotlightY = Math.max(margin,Math.min(rect.height-margin,clientY-rect.top));
+    spotlightLayer.style.setProperty('--spot-x',`${spotlightX}px`);
+    spotlightLayer.style.setProperty('--spot-y',`${spotlightY}px`);
+  }
+  function isPointIlluminated(clientX,clientY) {
+    if (!spotlightActive) return true;
+    const rect = spotlightLayer.getBoundingClientRect();
+    const x = clientX-rect.left;
+    const y = clientY-rect.top;
+    return Math.hypot(x-spotlightX,y-spotlightY) <= 68;
+  }
+  function activateSpotlight(duration,index) {
+    if (!gameActive) return;
+    const rect = spotlightLayer.getBoundingClientRect();
+    const startX = rect.left + random(rect.width*.25,rect.width*.75);
+    const startY = rect.top + random(rect.height*.25,rect.height*.75);
+    setSpotlightPosition(startX,startY);
+    spotlightActive = true;
+    spotlightLayer.classList.add('active');
+    showToast(`조명 고장! ${index}/3 · 손전등을 움직여!`);
+    clearTimeout(spotlightEndTimer);
+    spotlightEndTimer = setTimeout(() => {
+      spotlightActive = false;
+      spotlightLayer.classList.remove('active');
+      if (gameActive) showToast('조명이 돌아왔어!');
+    },duration);
+  }
+  function scheduleSpotlights() {
+    // 플레이 구간 전체에 고르게 분산하되, 각 출현 시점은 구간 내에서 무작위로 정합니다.
+    const windows = [[7500,16500],[24500,36500],[42500,53500]];
+    windows.forEach((windowRange,index) => {
+      const delay = randomInt(windowRange[0],windowRange[1]);
+      const duration = randomInt(3300,4200);
+      const timer = setTimeout(() => activateSpotlight(duration,index+1),delay);
+      spotlightTimers.push(timer);
+    });
+  }
+  function clearSpotlights() {
+    spotlightTimers.forEach(clearTimeout);
+    spotlightTimers = [];
+    clearTimeout(spotlightEndTimer);
+    spotlightEndTimer = null;
+    spotlightActive = false;
+    spotlightLayer.classList.remove('active');
+    spotlightX = 0;
+    spotlightY = 0;
+    spotlightLayer.style.setProperty('--spot-x','50%');
+    spotlightLayer.style.setProperty('--spot-y','50%');
+  }
+  gamefield.addEventListener('pointermove',(event) => {
+    if (spotlightActive) setSpotlightPosition(event.clientX,event.clientY);
+  },{passive:true});
+  function getDifficulty(elapsedMs) {
+    // 15초마다 4단계로 상승: 생성 속도, 동시 오브젝트 수, 크기, 체류 시간을 함께 조절합니다.
+    const seconds = elapsedMs / 1000;
+    if (seconds < 15) return {interval:1650, batch:[2,3], cap:7, itemLifetime:6200, specialChance:.09, roachLifetime:2400, roachGap:[10000,13000], normalSize:[68,82], specialSize:[78,90], label:'1단계 · 업무 적응'};
+    if (seconds < 30) return {interval:1350, batch:[2,3], cap:7, itemLifetime:5500, specialChance:.11, roachLifetime:2050, roachGap:[8500,11000], normalSize:[62,78], specialSize:[72,86], label:'2단계 · 청소량 증가'};
+    if (seconds < 45) return {interval:1050, batch:[2,3], cap:8, itemLifetime:4700, specialChance:.15, roachLifetime:1650, roachGap:[6500,8500], normalSize:[58,72], specialSize:[68,80], label:'3단계 · 혼란 시작'};
+    return {interval:780, batch:[3,4], cap:10, itemLifetime:4000, specialChance:.20, roachLifetime:1200, roachGap:[5000,7000], normalSize:[54,68], specialSize:[62,76], label:'4단계 · 최종 집중 청소'};
+  }
+  function getReactionPoints(reactionMs) {
+    // 0.35초마다 1점 하락: 0~0.34초는 10점, 3.15초 이후는 1점.
+    return Math.max(1, 10 - Math.floor(Math.max(0,reactionMs) / 350));
+  }
+  function elapsedGameMs() {
+    return Math.max(0, GAME_MS - Math.max(0,endAt-Date.now()));
+  }
+  function fieldSize() {
+    const r = gamefield.getBoundingClientRect();
+    return {width:r.width, height:r.height};
+  }
+  function choosePosition(width,height,existing,attempts=24) {
+    const pad = 48;
+    const maxX = Math.max(pad, width-pad);
+    const maxY = Math.max(pad, height-pad);
+    for (let i=0;i<attempts;i++) {
+      const x = random(pad,maxX);
+      const y = random(pad,maxY);
+      const safe = existing.every(it => {
+        const dx = x-it.x, dy = y-it.y;
+        return Math.hypot(dx,dy) > 78;
+      });
+      if (safe) return {x,y};
+    }
+    return {x:random(pad,maxX),y:random(pad,maxY)};
+  }
+  function createItem(kind) {
+    if (!gameActive) return;
+    const {width,height} = fieldSize();
+    if (!width || !height) return;
+    const isSpecial = kind === 'special';
+    const data = isSpecial ? SPECIAL_ASSET : NORMAL_ASSETS[randomInt(0,NORMAL_ASSETS.length-1)];
+    const id = nextId++;
+    const pos = choosePosition(width,height,[...activeItems.values(), ...(activeRoach ? [activeRoach] : [])]);
+    const stage = getDifficulty(elapsedGameMs());
+    const size = isSpecial ? randomInt(stage.specialSize[0],stage.specialSize[1]) : randomInt(stage.normalSize[0],stage.normalSize[1]);
+    const spawnedAt = performance.now();
+    const lifetime = stage.itemLifetime;
+    const rotation = randomInt(-18,18);
+    const el = document.createElement('button');
+    el.type = 'button';
+    el.className = `game-item${isSpecial?' special':''}`;
+    el.setAttribute('aria-label',`${data.name} 수거하기, 반응 속도에 따라 ${isSpecial?'2~20':'1~10'}점`);
+    el.style.left = `${pos.x}px`;
+    el.style.top = `${pos.y}px`;
+    el.style.width = `${size}px`;
+    el.style.height = `${size}px`;
+    el.style.rotate = `${rotation}deg`;
+    const img = document.createElement('img');
+    img.src = data.src;
+    img.alt = '';
+    el.appendChild(img);
+    el.addEventListener('pointerdown', (event) => {
+      event.preventDefault();
+      collectItem(id, event.clientX, event.clientY);
+    }, {passive:false});
+    gamefield.appendChild(el);
+    const item = {id,el,x:pos.x,y:pos.y,kind,spawnedAt,lifetime,expires:spawnedAt+lifetime};
+    activeItems.set(id,item);
+  }
+  function collectItem(id,clientX,clientY) {
+    const item = activeItems.get(id);
+    if (!item || !gameActive) return;
+    if (!isPointIlluminated(clientX,clientY)) {
+      showToast('손전등 빛 안으로 옮겨서 수거해!');
+      return;
+    }
+    activeItems.delete(id);
+    const reactionMs = Math.max(0,performance.now()-item.spawnedAt);
+    const basePoints = getReactionPoints(reactionMs);
+    const rawPoints = item.kind === 'special' ? basePoints * SPECIAL_MULTIPLIER : basePoints;
+    const feverMultiplier = feverActive ? 2 : 1;
+    const points = rawPoints * feverMultiplier;
+    if (feverActive) feverBonusPoints += rawPoints;
+    reactionTotalMs += reactionMs;
+    reactionCount++;
+    if (item.kind === 'special') { specialCount++; specialPointsTotal += points; playSfx('special'); }
+    else { normalCount++; normalPointsTotal += points; playSfx('trash'); }
+    score += points;
+    updateScore();
+    addScorePop(item.x, item.y, feverActive ? `+${points} ×2` : `+${points}`);
+    item.el.remove();
+  }
+  function addScorePop(x,y,label) {
+    const el = document.createElement('div');
+    el.className = 'score-pop';
+    el.textContent = label;
+    el.style.left = `${x}px`;
+    el.style.top = `${y}px`;
+    gamefield.appendChild(el);
+    setTimeout(()=>el.remove(),780);
+  }
+  function spawnBatch() {
+    if (!gameActive) return;
+    const elapsed = GAME_MS - Math.max(0,endAt-Date.now());
+    const level = getDifficulty(elapsed);
+    const [min,max] = level.batch;
+    let count = randomInt(min,max);
+    const available = Math.max(0,level.cap-activeItems.size-(activeRoach?1:0));
+    count = Math.min(count,available);
+    for (let i=0;i<count;i++) createItem(Math.random()<level.specialChance?'special':'normal');
+    const delay = level.interval * random(.86,1.14);
+    spawnTimer = setTimeout(spawnBatch,delay);
+  }
+  function scheduleRoach() {
+    if (!gameActive || roachesSpawned >= MAX_ROACHES) return;
+    const level = getDifficulty(elapsedGameMs());
+    const delay = roachesSpawned === 0 ? randomInt(5000,9500) : randomInt(level.roachGap[0],level.roachGap[1]);
+    roachTimer = setTimeout(spawnRoach,delay);
+  }
+  function spawnRoach() {
+    if (!gameActive || roachesSpawned >= MAX_ROACHES) return;
+    if (activeRoach) { scheduleRoach(); return; }
+    const {width,height} = fieldSize();
+    if (!width || !height) return;
+    const pos = choosePosition(width,height,[...activeItems.values()],30);
+    const el = document.createElement('button');
+    el.type = 'button';
+    el.className = 'game-item roach-item';
+    el.setAttribute('aria-label',`바퀴벌레 잡기, ${ROACH_POINTS}점`);
+    el.style.left = `${pos.x}px`;
+    el.style.top = `${pos.y}px`;
+    el.style.width = '88px';
+    el.style.height = '68px';
+    const roachLifetime = getDifficulty(elapsedGameMs()).roachLifetime;
+    const img = document.createElement('img');
+    img.src = ROACH_ASSET;
+    img.alt = '';
+    el.appendChild(img);
+    const bubble = document.createElement('div');
+    bubble.className = 'roach-bubble';
+    bubble.textContent = '바퀴벌레다! 잡아!';
+    bubble.style.left = `${pos.x}px`;
+    bubble.style.top = `${Math.max(20,pos.y-3)}px`;
+    gamefield.appendChild(bubble);
+    gamefield.appendChild(el);
+    const thisRoach = {el,bubble,x:pos.x,y:pos.y,spawnedAt:performance.now(),expires:performance.now()+roachLifetime};
+    activeRoach = thisRoach;
+    roachesSpawned++;
+    showToast('바퀴벌레 출현! 잡으면 +50점');
+    el.addEventListener('pointerdown',(event)=>{
+      event.preventDefault();
+      if (!gameActive || activeRoach !== thisRoach) return;
+      if (!isPointIlluminated(event.clientX,event.clientY)) {
+        showToast('빛 안에 들어왔을 때 잡아!');
+        return;
+      }
+      roachCount++;
+      const roachScore = ROACH_POINTS * (feverActive ? 2 : 1);
+      if (feverActive) feverBonusPoints += ROACH_POINTS;
+      score += roachScore;
+      roachPointsTotal += roachScore;
+      playSfx('roach');
+      updateScore();
+      clearTimeout(roachExpireTimer);
+      addScorePop(thisRoach.x,thisRoach.y,feverActive?'+100 ×2':'+50');
+      thisRoach.el.remove();
+      thisRoach.bubble.remove();
+      activeRoach = null;
+      if (gameActive) scheduleRoach();
+    },{passive:false});
+    roachExpireTimer = setTimeout(()=>{
+      if (activeRoach === thisRoach) {
+        thisRoach.el.classList.add('leaving');
+        thisRoach.bubble.remove();
+        setTimeout(()=>thisRoach.el.remove(),230);
+        activeRoach = null;
+      }
+      if (gameActive) scheduleRoach();
+    },roachLifetime);
+  }
+  function updateFeverHud() {
+    const live = $('feverLive');
+    if (!feverActive) { live.classList.remove('active'); live.textContent=''; return; }
+    const remaining = Math.max(0,feverEndAt-Date.now());
+    live.textContent = `FEVER TIME · ${(remaining/1000).toFixed(1)}s`;
+    live.classList.add('active');
+  }
+  function endFever() {
+    feverActive = false;
+    clearTimeout(feverEndTimer);
+    clearInterval(feverTickTimer);
+    $('feverFrame').classList.remove('active');
+    updateFeverHud();
+    if (gameActive) showToast('Fever Time 종료!');
+  }
+  function triggerFever() {
+    feverActive = true;
+    feverEndAt = Date.now() + FEVER_MS;
+    $('feverFrame').classList.add('active');
+    const announce = $('feverAnnounce');
+    announce.classList.remove('active');
+    void announce.offsetWidth;
+    announce.classList.add('active');
+    showToast('발렌티노의 털 수집! 10초간 점수 2배!');
+    updateFeverHud();
+    clearTimeout(feverEndTimer);
+    clearInterval(feverTickTimer);
+    feverEndTimer = setTimeout(endFever,FEVER_MS);
+    feverTickTimer = setInterval(updateFeverHud,100);
+  }
+  function spawnValentino() {
+    if (!gameActive || valentinoSpawned) return;
+    const {width,height} = fieldSize();
+    if (!width || !height) return;
+    valentinoSpawned = true;
+    const pos = choosePosition(width,height,[...activeItems.values(), ...(activeRoach?[activeRoach]:[])],40);
+    const el = document.createElement('button');
+    el.type='button';
+    el.className='game-item valentino-item';
+    el.setAttribute('aria-label','발렌티노의 털 수집하기, 피버 타임 10초 발동');
+    el.style.left=`${pos.x}px`; el.style.top=`${pos.y}px`; el.style.width='94px'; el.style.height='112px';
+    const img=document.createElement('img'); img.src=VALENTINO_ASSET; img.alt=''; el.appendChild(img);
+    const item={el,x:pos.x,y:pos.y};
+    gamefield.appendChild(el);
+    el.addEventListener('pointerdown',(event)=>{
+      event.preventDefault();
+      if (!gameActive || valentinoCollected) return;
+      if (!isPointIlluminated(event.clientX,event.clientY)) { showToast('손전등 빛 안으로 옮겨서 수집해!'); return; }
+      valentinoCollected=true;
+      score+=VALENTINO_BASE_POINTS;
+      updateScore();
+      addScorePop(item.x,item.y,`+${VALENTINO_BASE_POINTS}`);
+      playSfx('valentino');
+      el.classList.add('leaving');
+      setTimeout(()=>el.remove(),230);
+      triggerFever();
+    },{passive:false});
+    valentinoExpireTimer=setTimeout(()=>{
+      if (el.isConnected) { el.classList.add('leaving'); setTimeout(()=>el.remove(),230); }
+      if (gameActive && !valentinoCollected) showToast('발렌티노의 털이 사라졌어!');
+    },5600);
+  }
+  function scheduleValentino() {
+    valentinoTimer=setTimeout(spawnValentino,randomInt(19000,30000));
+  }
+
+  function cleanupExpired() {
+    const now = performance.now();
+    for (const [id,item] of activeItems) {
+      if (now >= item.expires) {
+        item.el.classList.add('leaving');
+        activeItems.delete(id);
+        setTimeout(()=>item.el.remove(),240);
+      }
+    }
+  }
+  function tick() {
+    if (!gameActive) return;
+    const remaining = endAt-Date.now();
+    timeValue.textContent = formatTime(remaining);
+    const elapsed = GAME_MS - Math.max(0,remaining);
+    const level = getDifficulty(elapsed);
+    $('gameHint').textContent = spotlightActive ? '조명 방해! 드래그해서 원형 빛을 이동해!' : `${level.label} · 빠르게 터치할수록 높은 점수!`;
+    timeProgress.style.width = `${Math.max(0,remaining/GAME_MS*100)}%`;
+    cleanupExpired();
+    updateFeverHud();
+    if (remaining <= 0) finishGame();
+  }
+  function resetGameState() {
+    clearSpotlights();
+    score=0;normalCount=0;specialCount=0;roachCount=0;roachPointsTotal=0;normalPointsTotal=0;specialPointsTotal=0;reactionTotalMs=0;reactionCount=0;roachesSpawned=0;nextId=1;
+    feverActive=false;feverEndAt=0;feverBonusPoints=0;valentinoCollected=false;valentinoSpawned=false;
+    activeItems.clear();activeRoach=null;
+    gamefield.innerHTML='';
+    $('feverAnnounce').classList.remove('active');$('feverFrame').classList.remove('active');updateFeverHud();
+    updateScore();timeValue.textContent='01:00';timeProgress.style.width='100%';
+    clearTimeout(spawnTimer);clearTimeout(roachTimer);clearTimeout(roachExpireTimer);clearTimeout(valentinoTimer);clearTimeout(valentinoExpireTimer);clearTimeout(feverEndTimer);clearInterval(feverTickTimer);clearInterval(tickTimer);
+    clearTimeout(toastTimer);toast.classList.remove('show');
+  }
+  function startGame() {
+    resetGameState();
+    showScreen('playScreen');
+    gameActive=true;
+    endAt=Date.now()+GAME_MS;
+    // Give the player something to clean immediately.
+    for (let i=0;i<5;i++) createItem('normal');
+    spawnTimer=setTimeout(spawnBatch,650);
+    scheduleRoach();
+    scheduleSpotlights();
+    scheduleValentino();
+    tickTimer=setInterval(tick,100);
+    tick();
+  }
+  function finishGame() {
+    if (!gameActive) return;
+    gameActive=false;
+    clearSpotlights();
+    clearTimeout(spawnTimer);clearTimeout(roachTimer);clearTimeout(roachExpireTimer);clearTimeout(valentinoTimer);clearTimeout(valentinoExpireTimer);clearTimeout(feverEndTimer);clearInterval(feverTickTimer);clearInterval(tickTimer);
+    feverActive=false;$('feverFrame').classList.remove('active');updateFeverHud();$('feverAnnounce').classList.remove('active');
+    if (bgmAudio) { bgmAudio.pause(); bgmAudio=null; } bgmStarted=false;
+    timeValue.textContent='00:00';timeProgress.style.width='0%';
+    for (const item of activeItems.values()) item.el.remove();
+    activeItems.clear();
+    if (activeRoach) {activeRoach.el.remove();activeRoach.bubble.remove();activeRoach=null;}
+    $('finalScore').textContent=String(score);
+    $('normalStat').textContent=`${normalCount}개 · ${normalPointsTotal}점`;
+    $('specialStat').textContent=`${specialCount}개 · ${specialPointsTotal}점`;
+    $('roachStat').textContent=`${roachCount}마리 · ${roachPointsTotal}점`;
+    const avgReaction = reactionCount ? (reactionTotalMs/reactionCount/1000).toFixed(2) : '0.00';
+    $('reactionStat').textContent = `평균 ${avgReaction}초`;
+    // Valentino image and Fever Time bonus are disclosed only during final score settlement.
+    const settlement=$('valentinoSettlement');
+    settlement.classList.toggle('visible',valentinoCollected);
+    $('feverBonusStat').textContent=`피버 타임 추가 획득 +${feverBonusPoints}점`;
+    showScreen('resultScreen');
+  }
+  function renderRulesPage() {
+    activeRulePages.forEach((page,index)=>page.classList.toggle('active',index===rulesPage));
+    $('rulesPageCount').textContent=`${rulesPage+1} / ${activeRulePages.length}`;
+    $('prevRule').disabled=rulesPage===0;
+    $('nextRule').textContent=rulesPage===activeRulePages.length-1?'게임 시작':'다음';
+  }
+  function openRules() {
+    if (bgmAudio) { bgmAudio.pause(); bgmAudio=null; }
+    bgmStarted=false;
+    selectBgm();
+    unlockAudioAndStartMusic();
+    activeRulePages=Array.from(document.querySelectorAll('.rule-page'));
+    rulesPage=0;renderRulesPage();showScreen('rulesScreen');
+  }
+  function skipRulesAndStart() { startGame(); }
+  $('toRules').addEventListener('click',openRules);
+  $('prevRule').addEventListener('click',()=>{rulesPage=Math.max(0,rulesPage-1);renderRulesPage();});
+  $('nextRule').addEventListener('click',()=>{if(rulesPage>=activeRulePages.length-1) startGame(); else {rulesPage++;renderRulesPage();}});
+  $('skipRules').addEventListener('click',skipRulesAndStart);
+  $('retryGame').addEventListener('click',()=>{if(bgmAudio){bgmAudio.pause();bgmAudio=null;}bgmStarted=false;selectBgm();startGame();startBgm();});
+  $('backToIntro').addEventListener('click',()=>{resetGameState();gameActive=false;showScreen('introScreen');});
+  // Browsers block sound autoplay until a user gesture; entering the rules screen starts one randomly selected track. Replay selects a new track.
+  selectBgm();
+  // Prevent accidental page zoom while repeatedly tapping the playfield on iOS.
+  document.addEventListener('gesturestart',e=>e.preventDefault(),{passive:false});
+})();
+</script>
+</body>
+</html>
